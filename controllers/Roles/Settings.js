@@ -1,6 +1,7 @@
 const UserModel = require('../../models/UserModel');
 const View = require('../../helpers/View');
 const crypto = require("crypto");
+const SuperHelper = require('../../helpers/superHelper');
 
 
 
@@ -1335,7 +1336,7 @@ exports.misc_reciept = async (req, res) => {
             if (!transaction_id) {
                 errors.transaction_id = "Transaction ID is required.";
             } else {
-                const checktransaction = await UserModel.getSingleRecord("misc_receipts",{ transaction_id },"*");
+                const checktransaction = await UserModel.getSingleRecord("misc_receipts", { transaction_id }, "*");
                 if (checktransaction) {
                     errors.transaction_id = "Transaction ID already exists.";
                 }
@@ -1395,6 +1396,9 @@ exports.miscreciept = async (req, res) => {
         'misc_receipts',
         { receipt_no: req.params.id }, '*'
     );
+    if (!receipt) {
+        return SuperHelper.c(res);
+    }
     const amountInWords = SuperHelper.numberToWords(receipt.amount);
     let paymentRow = '';
 
@@ -1449,8 +1453,8 @@ exports.miscgroupbyrecipthistory = async (req, res) => {
     let tableRows = '';
     for (const [index, row] of result.entries()) {
         const newdate = SuperHelper.OnlyDate(row.group_date);
-        const cashsum = await UserModel.getSingleRecorddate('misc_receipts',{created_at: newdate,payment_mode: 'Cash'},'IFNULL(SUM(amount),0) AS total');
-        const online = await UserModel.getSingleRecorddate('misc_receipts',{created_at: newdate,payment_mode: {operator: '!=',value: 'Cash'},},'IFNULL(SUM(amount),0) AS total');
+        const cashsum = await UserModel.getSingleRecorddate('misc_receipts', { created_at: newdate, payment_mode: 'Cash' }, 'IFNULL(SUM(amount),0) AS total');
+        const online = await UserModel.getSingleRecorddate('misc_receipts', { created_at: newdate, payment_mode: { operator: '!=', value: 'Cash' }, }, 'IFNULL(SUM(amount),0) AS total');
         tableRows += `
         <tr>
             <td>${index + 1}</td>
@@ -1469,7 +1473,7 @@ exports.miscgroupbyrecipthistory = async (req, res) => {
     `;
     }
 
-   
+
 
     return View.Rview(res, 'reports', {
         title: `
@@ -1540,7 +1544,7 @@ exports.miscrecieptHistorydatewisw = async (req, res) => {
         `;
     }
 
-    
+
 
     return View.Rview(res, 'popupreport', {
         title: `

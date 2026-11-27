@@ -1125,6 +1125,9 @@ exports.reciept = async (req, res) => {
         'receipt_details',
         { receipt_no: req.params.id }, '*'
     );
+    if (!receipt) {
+        return SuperHelper.c(res);
+    }
     const user = await UserModel.getSingleRecord(
         'students',
         { student_id: receipt.student_id }, '*'
@@ -1683,6 +1686,9 @@ exports.balancereciept = async (req, res) => {
         'balance_receipt_details',
         { receipt_no: req.params.id }, '*'
     );
+    if (!receipt) {
+        return SuperHelper.c(res);
+    }
     const user = await UserModel.getSingleRecord(
         'students',
         { student_id: receipt.student_id }, '*'
